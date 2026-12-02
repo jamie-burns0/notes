@@ -41,7 +41,6 @@ export PATH=$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH
 
 cd $project_home
 
-cd $project_home && QUARKUS_HTTP_PORT=8080 mvn quarkus:dev -Ddebug=5005
 cd $project_home && QUARKUS_HTTP_PORT=8081 mvn quarkus:dev -Ddebug=5006
 ```
 
@@ -84,7 +83,7 @@ cd $project_home
 podman build -t ${appname} -f ./src/main/docker/Dockerfile.jvm .
 
 podman network create fd-network
-podman run --rm --name ${appname} --network fd-network -p 8081:8080 -e QUARKUS_PROFILE=dev ${appname}:latest
+podman run --rm --name ${project_name} --network fd-network -p 8081:8080 -e QUARKUS_PROFILE=dev ${appname}:latest
 
 curl localhost:8081/generate
 ```
@@ -119,13 +118,13 @@ podman build -t ${appname} -f ./src/main/docker/Dockerfile.native .
 # random-integers native. For that we need the two commands below
 
 podman network create fd-network
-podman run --rm -it --name ${appname} --network fd-network -p 8081:8080 -e QUARKUS_LOG_LEVEL=DEBUG localhost/${appname}:latest
+podman run --rm -it --name ${project_name} --network fd-network -p 8081:8080 -e QUARKUS_LOG_LEVEL=DEBUG localhost/${appname}:latest
 
 # otherwise, for just testing random-integers native
 
-podman run --rm -it --name ${appname} -p 8081:8080 localhost/${appname}:latest
+podman run --rm -it --name ${project_name} -p 8081:8080 localhost/${appname}:latest
 
-podman exec -it ${appname} /bin/bash
+podman exec -it ${project_name} /bin/bash
 curl -s localhost:8080/generate
 exit
 

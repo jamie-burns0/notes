@@ -47,15 +47,20 @@ export PATH=$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH
 
 cd $project_home
 
-mvn quarkus:dev
+mvn quarkus:dev -Dquarkus.rest-client.random-integers.url=http://localhost:8081
 
-QUARKUS_LOG_LEVEL=DEBUG mvn quarkus:dev -Dmax-number-of-integers=5
+QUARKUS_LOG_LEVEL=DEBUG mvn quarkus:dev \
+-Dquarkus.rest-client.random-integers.url=http://localhost:8081 \
+-Dmax-number-of-integers=5
 
 - in our project we have gone with reusable fault tolerance as an exercise
   that allows us to override Retry/maxRetries at runtime or set the value
   in application.properties, see https://smallrye.io/docs/smallrye-fault-tolerance/6.11.1/reference/reusable.html
 
-QUARKUS_LOG_LEVEL=DEBUG mvn quarkus:dev -Dmax-number-of-integers=5 -Dquarkus.fault-tolerance.\"random-integers-client-retry\".retry.max-retries=10
+QUARKUS_LOG_LEVEL=DEBUG mvn quarkus:dev \
+-Dquarkus.rest-client.random-integers.url=http://localhost:8081 \
+-Dmax-number-of-integers=5 \
+-Dquarkus.fault-tolerance.\"random-integers-client-retry\".retry.max-retries=10
 
 unset QUARKUS_LOG_LEVEL
 
@@ -105,7 +110,7 @@ podman build -t ${appname} -f ./src/main/docker/Dockerfile.jvm .
 
 podman network create fd-network
 
-podman run --rm --name ${appname} --network fd-network -p 8080:8080 -e QUARKUS_PROFILE=podman-dev ${appname}:latest
+podman run --rm --name ${project_name} --network fd-network -p 8080:8080 -e QUARKUS_PROFILE=dev -e QUARKUS_REST_CLIENT_RANDOM_INTEGERS_URL=http://random-integers:8080 ${appname}:latest
 
 # requires random-integers to be running on the same podman network
 curl -X GET http://localhost:8080/fd/sorted
@@ -152,13 +157,13 @@ podman build -t ${appname} -f ./src/main/docker/Dockerfile.native .
 # random-integers notes - podman build for native
 #
 # podman create network fd-network
-# podman run --rm -it --name ${appname} --network fd-network -p 8080:8080 -e QUARKUS_REST_CLIENT_RANDOM_INTEGERS_URL=http://random-integers-docker-native:8080 -e QUARKUS_LOG_LEVEL=DEBUG localhost/${appname}:latest
+# podman run --rm -it --name ${project_name} --network fd-network -p 8080:8080 -e QUARKUS_REST_CLIENT_RANDOM_INTEGERS_URL=http://random-integers:8080 -e QUARKUS_LOG_LEVEL=DEBUG localhost/${appname}:latest
 
 # otherwise, to just test POST /fd or POST /fd/sorted
 
-podman run --rm -it --name ${appname} -p 8080:8080 localhost/${appname}:latest
+podman run --rm -it --name ${project_name} -p 8080:8080 localhost/${appname}:latest
 
-podman exec -it ${appname} /bin/bash
+podman exec -it ${project_name} /bin/bash
 
 curl -X POST http://localhost:8080/fd/sorted \
   -H "Content-Type: application/json" \
