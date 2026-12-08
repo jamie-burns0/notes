@@ -60,7 +60,7 @@ QUARKUS_LOG_LEVEL=DEBUG mvn quarkus:dev \
 QUARKUS_LOG_LEVEL=DEBUG mvn quarkus:dev \
 -Dquarkus.rest-client.random-integers.url=http://localhost:8081 \
 -Dmax-number-of-integers=5 \
--Dquarkus.fault-tolerance.\"random-integers-client-retry\".retry.max-retries=10
+-Dquarkus.fault-tolerance.\"random-integers-client-guard\".retry.max-retries=10
 
 unset QUARKUS_LOG_LEVEL
 
