@@ -22,11 +22,6 @@ export PATH=$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH
 cd $project_home && code ../$project_name.code-workspace --profile "Quarkus"
 ```
 
-<-- Monday
-- handle unavailable random-integers api - retries, fallback, ...
-- handle response from random-integers for values outside our limits
-- test this locally quarkus:dev and podman
-- test this in openshift sandbox
 
 ## build project
 
